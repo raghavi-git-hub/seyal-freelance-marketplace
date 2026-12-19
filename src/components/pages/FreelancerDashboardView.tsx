@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  Briefcase,
   DollarSign,
   Eye,
   FileCheck2,
@@ -15,7 +14,6 @@ import {
   Wallet,
   ArrowUpRight,
   TrendingUp,
-  Clock,
 } from "lucide-react";
 import { EARNINGS_SERIES, PROJECTS } from "@/lib/marketplace-data";
 import {

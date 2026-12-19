@@ -354,7 +354,7 @@ export function ClientDashboardView() {
                       </div>
 
                       <p className="text-xs leading-6 text-[var(--fm-ink-soft)]">
-                        "{proposal.message}"
+                        &ldquo;{proposal.message}&rdquo;
                       </p>
 
                       <div className="mt-auto flex items-center justify-between gap-2 border-t border-[var(--fm-border)] pt-4">

@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+:root {
+  --font-plus-jakarta: "Plus Jakarta Sans";
+  --font-inter: "Inter";
+}
+
 @theme inline {
   --font-display: var(--font-plus-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
   --font-sans: var(--font-inter), "Inter", system-ui, sans-serif;
