@@ -1,0 +1,243 @@
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { ArrowRight, CheckCircle2, Eye, EyeOff, ShieldCheck } from "lucide-react";
+import { useApp } from "../context/AppContext";
+import { HeroIllustration } from "../components/HeroIllustration";
+
+export default function WelcomeAuthPage() {
+  const { updateFreelancerProfile, updateClientRequirement } = useApp();
+  const navigate = useNavigate();
+  const [tab, setTab] = useState<"login" | "signup">("login");
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
+  const [acceptTerms, setAcceptTerms] = useState(false);
+  const [showPass, setShowPass] = useState(false);
+  const [forgotMsg, setForgotMsg] = useState("");
+  const [error, setError] = useState("");
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (tab === "signup" && !fullName.trim()) {
+      setError("Full name is required.");
+      return;
+    }
+    if (!email.includes("@")) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters.");
+      return;
+    }
+    if (tab === "signup") {
+      if (password !== confirmPassword) {
+        setError("Passwords do not match.");
+        return;
+      }
+      if (!acceptTerms) {
+        setError("Please accept the Terms and Conditions.");
+        return;
+      }
+    }
+    setError("");
+    const name = fullName.trim() || email.split("@")[0];
+    updateFreelancerProfile({ fullName: name, email: email.trim() });
+    updateClientRequirement({ clientName: name });
+    navigate("/role");
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F6F6F4] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+      <header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
+        <span className="text-2xl font-bold tracking-tight">
+          seyal<span className="text-amber-500">.</span>
+        </span>
+        <span className="text-xs font-medium text-slate-500">
+          Freelance Marketplace
+        </span>
+      </header>
+
+      <main className="mx-auto grid max-w-7xl items-center gap-10 px-6 py-6 lg:grid-cols-12 lg:py-10">
+        {/* Left: Hero + Animated Character Illustration */}
+        <div className="space-y-6 lg:col-span-7">
+          <h1 className="text-4xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-5xl">
+            Hire the best talent, or{" "}
+            <span className="text-amber-500">grow your freelance career.</span>
+          </h1>
+          <p className="max-w-xl text-base text-slate-600 dark:text-slate-400">
+            Connect with verified freelancers, discuss your projects in real time, and
+            manage milestones with confidence.
+          </p>
+          <HeroIllustration />
+        </div>
+
+        {/* Right: Login / Signup Card */}
+        <div className="lg:col-span-5">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+            <div className="flex border-b border-slate-200 dark:border-slate-800">
+              <button
+                type="button"
+                onClick={() => {
+                  setTab("login");
+                  setError("");
+                }}
+                className={`flex-1 pb-2.5 text-sm font-semibold transition ${
+                  tab === "login"
+                    ? "border-b-2 border-slate-900 text-slate-900 dark:border-white dark:text-white"
+                    : "text-slate-400"
+                }`}
+              >
+                Login
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTab("signup");
+                  setError("");
+                }}
+                className={`flex-1 pb-2.5 text-sm font-semibold transition ${
+                  tab === "signup"
+                    ? "border-b-2 border-slate-900 text-slate-900 dark:border-white dark:text-white"
+                    : "text-slate-400"
+                }`}
+              >
+                Sign Up
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+              {tab === "signup" && (
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
+                    Full name <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Enter your full name"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:border-amber-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+                  />
+                </div>
+              )}
+
+              <div>
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
+                  Email address <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:border-amber-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
+                  Password <span className="text-rose-500">*</span>
+                </label>
+                <div className="relative mt-1">
+                  <input
+                    type={showPass ? "text" : "password"}
+                    placeholder="Min 6 characters"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 pr-10 text-sm focus:border-amber-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPass((s) => !s)}
+                    className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600"
+                    aria-label="Toggle password visibility"
+                  >
+                    {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {tab === "signup" && (
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
+                    Confirm password <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="password"
+                    placeholder="Re-enter password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:border-amber-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+                  />
+                </div>
+              )}
+
+              {tab === "login" ? (
+                <div className="flex items-center justify-between text-xs">
+                  <label className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
+                    <input
+                      type="checkbox"
+                      checked={rememberMe}
+                      onChange={(e) => setRememberMe(e.target.checked)}
+                      className="rounded border-slate-300 accent-amber-500"
+                    />
+                    Remember me (Optional)
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setForgotMsg("Password reset link sent to your email (demo).")
+                    }
+                    className="font-medium text-amber-600 hover:underline"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
+              ) : (
+                <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+                  <input
+                    type="checkbox"
+                    checked={acceptTerms}
+                    onChange={(e) => setAcceptTerms(e.target.checked)}
+                    className="rounded border-slate-300 accent-amber-500"
+                  />
+                  <span>
+                    I accept the Terms and Conditions <span className="text-rose-500">*</span>
+                  </span>
+                </label>
+              )}
+
+              {forgotMsg && <p className="text-xs font-medium text-emerald-600">{forgotMsg}</p>}
+              {error && <p className="text-xs font-medium text-rose-600">{error}</p>}
+
+              <button
+                type="submit"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-amber-500 dark:hover:bg-amber-600"
+              >
+                {tab === "login" ? "Login" : "Sign Up"}
+                <ArrowRight className="h-4 w-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate("/role")}
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              >
+                Continue with Google (Optional)
+              </button>
+            </form>
+
+            <div className="mt-5 flex items-center justify-center gap-2 text-[11px] text-slate-400">
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+              <span>Protected by milestone escrow</span>
+              <CheckCircle2 className="h-3.5 w-3.5 text-amber-500" />
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
