@@ -236,7 +236,7 @@ export default function FreelancerDashboardPage() {
           </div>
 
           {/* Feature 4: First Project Challenge + Feature 9: Project Rescue Relay */}
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid gap-6 lg:col-span-12 lg:grid-cols-2">
             <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
               <div className="flex items-center justify-between">
                 <h2 className="text-base font-bold">First Project Challenge</h2>
