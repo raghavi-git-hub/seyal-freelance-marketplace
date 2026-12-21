@@ -1,12 +1,14 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, CheckCircle2, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { HeroIllustration } from "../components/HeroIllustration";
+import { isSupabaseConfigured, supabase } from "../lib/supabase";
 
 export default function WelcomeAuthPage() {
   const { setRole, setSetupCompleted, updateFreelancerProfile, updateClientRequirement } = useApp();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [tab, setTab] = useState<"login" | "signup">("login");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -16,7 +18,33 @@ export default function WelcomeAuthPage() {
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [showPass, setShowPass] = useState(false);
   const [forgotMsg, setForgotMsg] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(() => searchParams.get("authError") || "");
+
+  const handleOAuth = async (prov: "Google" | "GitHub" | "LinkedIn") => {
+    const intent = tab === "login" ? "signin" : "signup";
+    localStorage.setItem("seyal_auth_intent", intent);
+
+    if (!isSupabaseConfigured) {
+      navigate(`/oauth/${prov.toLowerCase()}`);
+      return;
+    }
+
+    const providerMap = {
+      Google: "google",
+      GitHub: "github",
+      LinkedIn: "linkedin_oidc",
+    } as const;
+
+    const { error: oauthErr } = await supabase.auth.signInWithOAuth({
+      provider: providerMap[prov],
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+      },
+    });
+    if (oauthErr) {
+      setError(oauthErr.message);
+    }
+  };
   const [oauthProvider, setOauthProvider] = useState<"Google" | "GitHub" | "LinkedIn" | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -270,10 +298,10 @@ export default function WelcomeAuthPage() {
                   <button
                     key={prov}
                     type="button"
-                    onClick={() => navigate(`/oauth/${prov.toLowerCase()}`)}
+                    onClick={() => handleOAuth(prov)}
                     className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                   >
-                    Sign in with {prov}
+                    {tab === "login" ? `Sign in with ${prov}` : `Sign up with ${prov}`}
                   </button>
                 ))}
               </div>

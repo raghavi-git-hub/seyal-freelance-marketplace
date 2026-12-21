@@ -17,6 +17,7 @@ import CategoryDetailPage from "./pages/CategoryDetailPage";
 import CareerGuidePage from "./pages/CareerGuidePage";
 import PreviewStudioPage from "./pages/PreviewStudioPage";
 import OAuthChooserPage from "./pages/OAuthChooserPage";
+import AuthCallbackPage from "./pages/AuthCallbackPage";
 
 export default function App() {
   return (
@@ -24,6 +25,7 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<WelcomeAuthPage />} />
+          <Route path="/auth/callback" element={<AuthCallbackPage />} />
           <Route path="/oauth/:provider" element={<OAuthChooserPage />} />
           <Route path="/role" element={<RoleSelectPage />} />
           <Route path="/review" element={<ProfileReviewPage />} />
