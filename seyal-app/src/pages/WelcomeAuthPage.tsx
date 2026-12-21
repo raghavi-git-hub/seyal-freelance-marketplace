@@ -3,7 +3,6 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, CheckCircle2, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { HeroIllustration } from "../components/HeroIllustration";
-import { isSupabaseConfigured, supabase } from "../lib/supabase";
 
 export default function WelcomeAuthPage() {
   const { setRole, setSetupCompleted, updateFreelancerProfile, updateClientRequirement } = useApp();
@@ -40,30 +39,10 @@ export default function WelcomeAuthPage() {
     }
   }, [navigate, setRole, setSetupCompleted, updateFreelancerProfile, updateClientRequirement]);
 
-  const handleOAuth = async (prov: "Google" | "GitHub" | "LinkedIn") => {
+  const handleOAuth = (prov: "Google" | "GitHub" | "LinkedIn") => {
     const intent = tab === "login" ? "signin" : "signup";
     localStorage.setItem("seyal_auth_intent", intent);
-
-    if (!isSupabaseConfigured) {
-      navigate(`/oauth/${prov.toLowerCase()}`);
-      return;
-    }
-
-    const providerMap = {
-      Google: "google",
-      GitHub: "github",
-      LinkedIn: "linkedin_oidc",
-    } as const;
-
-    const { error: oauthErr } = await supabase.auth.signInWithOAuth({
-      provider: providerMap[prov],
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
-    if (oauthErr) {
-      setError(oauthErr.message);
-    }
+    navigate(`/oauth/${prov.toLowerCase()}`);
   };
   const [oauthProvider, setOauthProvider] = useState<"Google" | "GitHub" | "LinkedIn" | null>(null);
 
