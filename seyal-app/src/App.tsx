@@ -13,6 +13,7 @@ import MessagesPage from "./pages/MessagesPage";
 import MembershipPage from "./pages/MembershipPage";
 import SafeZonePage from "./pages/SafeZonePage";
 import CategoriesPage from "./pages/CategoriesPage";
+import CategoryDetailPage from "./pages/CategoryDetailPage";
 import CareerGuidePage from "./pages/CareerGuidePage";
 import PreviewStudioPage from "./pages/PreviewStudioPage";
 import OAuthChooserPage from "./pages/OAuthChooserPage";
@@ -36,6 +37,7 @@ export default function App() {
           <Route path="/membership" element={<MembershipPage />} />
           <Route path="/safe-zone" element={<SafeZonePage />} />
           <Route path="/categories" element={<CategoriesPage />} />
+          <Route path="/categories/:slug" element={<CategoryDetailPage />} />
           <Route path="/career-guide" element={<CareerGuidePage />} />
           <Route path="/preview-studio" element={<PreviewStudioPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
