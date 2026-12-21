@@ -208,7 +208,6 @@ export default function FreelancerDashboardPage() {
             </div>
           </div>
         </div>
-        {/* End Previous Projects + Recommended Jobs */}
 
         {/* Previous Projects + Recommended Jobs */}
         <div className="grid gap-6 lg:grid-cols-12">
@@ -370,7 +369,6 @@ export default function FreelancerDashboardPage() {
             </div>
           </div>
         </div>
-        {/* End Previous Projects + Recommended Jobs */}
       </div>
 
       {/* Withdraw Modal */}
@@ -410,7 +408,6 @@ export default function FreelancerDashboardPage() {
             </div>
           </div>
         </div>
-        {/* End Previous Projects + Recommended Jobs */}
       )}
 
       {/* Proposal Drawer */}
@@ -450,7 +447,6 @@ export default function FreelancerDashboardPage() {
             </div>
           </div>
         </div>
-        {/* End Previous Projects + Recommended Jobs */}
       )}
       {/* Guided Onboarding Popup */}
       {tourStep !== null && (
@@ -489,7 +485,6 @@ export default function FreelancerDashboardPage() {
             </div>
           </div>
         </div>
-        {/* End Previous Projects + Recommended Jobs */}
       )}
     </AppShell>
   );
