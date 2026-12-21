@@ -8,6 +8,7 @@ export default function MessagesPage() {
   const { messages, sendMessage, escrowStatus, advanceEscrow, role } = useApp();
   const [input, setInput] = useState("");
   const [searchConv, setSearchConv] = useState("");
+  const [learningDone, setLearningDone] = useState<boolean[]>([true, false, false, false, false]);
 
   const amount = 500;
   const fee = 25;
@@ -195,6 +196,36 @@ export default function MessagesPage() {
                 : "₹500 released to your earnings!"}
             </div>
           )}
+
+          {/* Feature 6: Project Learning Mode */}
+          <div className="mt-6 border-t border-slate-100 pt-4 dark:border-slate-800">
+            <p className="text-xs font-bold text-slate-700 dark:text-slate-200">
+              Project Learning Mode
+            </p>
+            <div className="mt-2.5 space-y-2 text-xs">
+              {[
+                "Understand Client Requirements",
+                "Plan Your Work",
+                "Complete the Project",
+                "Upload Final Delivery",
+                "Request Client Feedback",
+              ].map((stepLabel, idx) => (
+                <label key={stepLabel} className="flex cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={learningDone[idx]}
+                    onChange={() =>
+                      setLearningDone((prev) => prev.map((v, i) => (i === idx ? !v : v)))
+                    }
+                    className="accent-amber-500"
+                  />
+                  <span className={learningDone[idx] ? "line-through text-slate-400" : ""}>
+                    {stepLabel}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </AppShell>

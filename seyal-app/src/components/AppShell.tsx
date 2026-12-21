@@ -4,13 +4,18 @@ import {
   Bell,
   Briefcase,
   CheckCircle2,
+  Compass,
+  Crown,
+  Grid,
   LayoutDashboard,
+  Layers,
   LogOut,
   Menu,
   MessageSquare,
   Mic,
   Moon,
   Search,
+  Shield,
   Sun,
   UserPlus,
   X,
@@ -46,7 +51,10 @@ export function AppShell({
   const clientNav = [
     ...(!setupCompleted ? [{ to: "/client/setup", label: "Project Setup", icon: Briefcase }] : []),
     { to: "/client/search", label: "AI Voice Search", icon: Mic },
+    { to: "/categories", label: "Categories", icon: Grid },
+    { to: "/preview-studio", label: "Preview Studio", icon: Layers },
     { to: "/messages", label: "Chat & Escrow", icon: MessageSquare },
+    { to: "/safe-zone", label: "Safe Zone", icon: Shield },
   ];
 
   const freelancerNav = [
@@ -57,7 +65,11 @@ export function AppShell({
           { to: "/freelancer/assessment", label: "Skill Assessment", icon: CheckCircle2 },
         ]
       : []),
+    { to: "/categories", label: "Categories", icon: Grid },
+    { to: "/career-guide", label: "Career Guide", icon: Compass },
+    { to: "/membership", label: "Membership", icon: Crown },
     { to: "/messages", label: "Chat & Escrow", icon: MessageSquare },
+    { to: "/safe-zone", label: "Safe Zone", icon: Shield },
   ];
 
   const navItems = (role === "client" ? clientNav : freelancerNav).filter((item) =>

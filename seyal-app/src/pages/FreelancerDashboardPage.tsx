@@ -29,6 +29,28 @@ export default function FreelancerDashboardPage() {
   const [applyJobTitle, setApplyJobTitle] = useState<string | null>(null);
   const [proposalSent, setProposalSent] = useState(false);
 
+  // Feature 4: First Project Challenge (localStorage)
+  const [challengeTasks, setChallengeTasks] = useState<boolean[]>(() => {
+    try {
+      const raw = localStorage.getItem("seyal_challenge");
+      return raw ? JSON.parse(raw) : [true, false, false, false];
+    } catch {
+      return [true, false, false, false];
+    }
+  });
+  const toggleChallenge = (idx: number) => {
+    const next = challengeTasks.map((v, i) => (i === idx ? !v : v));
+    setChallengeTasks(next);
+    localStorage.setItem("seyal_challenge", JSON.stringify(next));
+  };
+  const challengePoints = challengeTasks.filter(Boolean).length * 50;
+
+  // Feature 9: Project Rescue Relay
+  const [rescueStage, setRescueStage] = useState<number>(0);
+
+  // Feature 1: Interactive Guided Onboarding
+  const [tourStep, setTourStep] = useState<number | null>(null);
+
   const earned = escrowStatus === "Released" ? 500 : 0;
   const clientsCount = escrowStatus === "Released" ? 1 : 0;
   const chartData =
@@ -47,6 +69,25 @@ export default function FreelancerDashboardPage() {
   return (
     <AppShell title="Talent Hub — Freelancer Dashboard">
       <div className="space-y-6">
+        {/* Feature 1: Interactive Guided Onboarding Banner */}
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-200 bg-amber-50/70 p-5 dark:border-amber-900/60 dark:bg-amber-950/30">
+          <div>
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              Welcome, {freelancerProfile.fullName || "Freelancer"}!
+            </h2>
+            <p className="text-xs text-slate-600 dark:text-slate-300">
+              1. Create Profile · 2. Find Jobs · 3. Apply
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setTourStep(1)}
+            className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-600"
+          >
+            Start Guided Tour
+          </button>
+        </div>
+
         {/* KPI Row */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard
@@ -193,6 +234,97 @@ export default function FreelancerDashboardPage() {
             </div>
           </div>
 
+          {/* Feature 4: First Project Challenge + Feature 9: Project Rescue Relay */}
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <div className="flex items-center justify-between">
+                <h2 className="text-base font-bold">First Project Challenge</h2>
+                <span className="text-xs font-bold text-amber-600">
+                  Points: {challengePoints} / 200
+                </span>
+              </div>
+              <div className="mt-2">
+                <ProgressBar value={(challengePoints / 200) * 100} />
+              </div>
+              <div className="mt-4 space-y-2.5 text-xs">
+                {[
+                  "Complete your profile (+50)",
+                  "Upload your portfolio (+50)",
+                  "Find your first suitable job (+50)",
+                  "Submit your first proposal (+50)",
+                ].map((lbl, idx) => (
+                  <label key={lbl} className="flex cursor-pointer items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={challengeTasks[idx]}
+                      onChange={() => toggleChallenge(idx)}
+                      className="accent-amber-500"
+                    />
+                    <span className={challengeTasks[idx] ? "line-through text-slate-400" : ""}>
+                      {lbl}
+                    </span>
+                  </label>
+                ))}
+              </div>
+              {challengePoints === 200 && (
+                <div className="mt-4 rounded-xl bg-emerald-50 p-2.5 text-center text-xs font-bold text-emerald-700">
+                  🏆 Starter Badge Unlocked!
+                </div>
+              )}
+            </div>
+
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-base font-bold">Project Rescue Relay</h2>
+                  <p className="text-xs text-slate-500">
+                    Website for Cafe · Client: Ravi · Due in 5 days
+                  </p>
+                </div>
+                {rescueStage === 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setRescueStage(1)}
+                    className="rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700"
+                  >
+                    Rescue My Project
+                  </button>
+                )}
+              </div>
+              <div className="mt-3">
+                <ProgressBar value={45} color="indigo" />
+              </div>
+              {rescueStage > 0 && (
+                <div className="mt-4 space-y-2 rounded-xl bg-slate-50 p-3 text-xs dark:bg-slate-800">
+                  <p className="font-semibold text-indigo-600">
+                    Stage {rescueStage} of 6:{" "}
+                    {[
+                      "",
+                      "Handover requested",
+                      "Rescue request created",
+                      "Recommended: Priya Sharma (React)",
+                      "Client approved replacement",
+                      "Files & progress transferred",
+                      "New freelancer completed project",
+                    ][rescueStage]}
+                  </p>
+                  <p className="text-[11px] text-slate-500">
+                    Note: Payment is shared fairly based on completed work.
+                  </p>
+                  {rescueStage < 6 && (
+                    <button
+                      type="button"
+                      onClick={() => setRescueStage((s) => s + 1)}
+                      className="rounded-lg bg-slate-900 px-3 py-1 text-[11px] font-semibold text-white"
+                    >
+                      Advance Stage →
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+
           <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-5">
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
               Recommended Jobs
@@ -312,6 +444,44 @@ export default function FreelancerDashboardPage() {
                   Send Proposal
                 </button>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Guided Onboarding Popup */}
+      {tourStep !== null && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl dark:bg-slate-900">
+            <span className="text-xs font-semibold text-amber-600">Step {tourStep} of 4</span>
+            <h3 className="mt-1 text-base font-bold">
+              {
+                [
+                  "",
+                  "Create your profile",
+                  "Add skills & portfolio",
+                  "Search and apply for jobs",
+                  "For clients: post a job and hire",
+                ][tourStep]
+              }
+            </h3>
+            <p className="mt-2 text-xs text-slate-500">
+              Follow this quick step-by-step guide to get started on seyal.
+            </p>
+            <div className="mt-5 flex justify-between">
+              <button
+                type="button"
+                onClick={() => setTourStep(null)}
+                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold"
+              >
+                Skip
+              </button>
+              <button
+                type="button"
+                onClick={() => (tourStep < 4 ? setTourStep(tourStep + 1) : setTourStep(null))}
+                className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-semibold text-white"
+              >
+                {tourStep < 4 ? "Next →" : "Finish"}
+              </button>
             </div>
           </div>
         </div>

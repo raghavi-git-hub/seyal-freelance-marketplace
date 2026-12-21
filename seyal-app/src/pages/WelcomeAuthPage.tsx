@@ -288,6 +288,53 @@ export default function WelcomeAuthPage() {
         </div>
       </main>
 
+      {/* Feature 8: Our Platform in Numbers */}
+      <section className="mx-auto max-w-7xl px-6 pb-14">
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+            Our Platform in Numbers
+          </h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {(() => {
+              const raw = localStorage.getItem("seyal_accounts");
+              const accCount = raw ? JSON.parse(raw).length : 0;
+              const completed = localStorage.getItem("seyal_setup_done") === "true" ? 1 : 0;
+              return [
+                ["Registered Freelancers", String(accCount)],
+                ["Active Clients", String(accCount > 0 ? 1 : 0)],
+                ["Completed Projects", String(completed)],
+                ["Client Satisfaction", completed > 0 ? "100%" : "0%"],
+                ["Avg Client Rating", completed > 0 ? "4.5 / 5" : "0.0 / 5"],
+              ];
+            })().map(([lbl, val]) => (
+              <div
+                key={lbl}
+                className="rounded-xl border border-slate-100 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/50"
+              >
+                <div className="text-2xl font-bold text-slate-900 dark:text-white">{val}</div>
+                <div className="text-xs text-slate-500">{lbl}</div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-5 flex flex-wrap gap-2">
+            {[
+              "Verified Freelancers",
+              "Secure Payments",
+              "Beginner Support",
+              "Quality Work",
+              "Transparent Reviews",
+            ].map((t) => (
+              <span
+                key={t}
+                className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-950/50 dark:text-amber-300"
+              >
+                {t}
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* OAuth Account Picker Modal */}
       {oauthProvider && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">

@@ -10,6 +10,11 @@ import ClientSetupPage from "./pages/ClientSetupPage";
 import ClientVoiceSearchPage from "./pages/ClientVoiceSearchPage";
 import FreelancerProfilePage from "./pages/FreelancerProfilePage";
 import MessagesPage from "./pages/MessagesPage";
+import MembershipPage from "./pages/MembershipPage";
+import SafeZonePage from "./pages/SafeZonePage";
+import CategoriesPage from "./pages/CategoriesPage";
+import CareerGuidePage from "./pages/CareerGuidePage";
+import PreviewStudioPage from "./pages/PreviewStudioPage";
 
 export default function App() {
   return (
@@ -26,6 +31,11 @@ export default function App() {
           <Route path="/client/search" element={<ClientVoiceSearchPage />} />
           <Route path="/freelancer/:id" element={<FreelancerProfilePage />} />
           <Route path="/messages" element={<MessagesPage />} />
+          <Route path="/membership" element={<MembershipPage />} />
+          <Route path="/safe-zone" element={<SafeZonePage />} />
+          <Route path="/categories" element={<CategoriesPage />} />
+          <Route path="/career-guide" element={<CareerGuidePage />} />
+          <Route path="/preview-studio" element={<PreviewStudioPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
