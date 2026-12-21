@@ -3,18 +3,21 @@ import { useNavigate, useParams } from "react-router-dom";
 import { UserPlus } from "lucide-react";
 import { useApp } from "../context/AppContext";
 
-const DEMO_ACCOUNTS = [
-  { name: "Raghavi M", email: "raghavim1221@gmail.com" },
-  { name: "Aarav Mehta", email: "aarav.dev@gmail.com" },
-  { name: "Priya Sharma", email: "priya.sharma@gmail.com" },
-];
-
 export default function OAuthChooserPage() {
   const { provider } = useParams();
   const navigate = useNavigate();
   const { setRole, setSetupCompleted, updateFreelancerProfile, updateClientRequirement } = useApp();
   const [customEmail, setCustomEmail] = useState("");
   const [showCustom, setShowCustom] = useState(false);
+
+  const savedAccounts: { fullName: string; email: string }[] = (() => {
+    try {
+      const raw = localStorage.getItem("seyal_accounts");
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  })();
 
   const label =
     provider === "github" ? "GitHub" : provider === "linkedin" ? "LinkedIn" : "Google";
@@ -61,24 +64,30 @@ export default function OAuthChooserPage() {
 
           {/* Right Account List */}
           <div className="divide-y divide-slate-100 dark:divide-slate-800 sm:col-span-7">
-            {DEMO_ACCOUNTS.map((acc) => (
-              <button
-                key={acc.email}
-                type="button"
-                onClick={() => handlePick(acc.name, acc.email)}
-                className="flex w-full items-center gap-3.5 py-3.5 text-left transition hover:bg-slate-50 dark:hover:bg-slate-800/60"
-              >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
-                  {acc.name[0]}
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
-                    {acc.name}
-                  </p>
-                  <p className="truncate text-xs text-slate-500">{acc.email}</p>
-                </div>
-              </button>
-            ))}
+            {savedAccounts.length === 0 ? (
+              <p className="py-3 text-xs text-slate-500">
+                No saved accounts on this device yet. Use another account or sign up first.
+              </p>
+            ) : (
+              savedAccounts.map((acc) => (
+                <button
+                  key={acc.email}
+                  type="button"
+                  onClick={() => handlePick(acc.fullName, acc.email)}
+                  className="flex w-full items-center gap-3.5 py-3.5 text-left transition hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
+                    {(acc.fullName || acc.email)[0].toUpperCase()}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
+                      {acc.fullName}
+                    </p>
+                    <p className="truncate text-xs text-slate-500">{acc.email}</p>
+                  </div>
+                </button>
+              ))
+            )}
 
             {!showCustom ? (
               <button
