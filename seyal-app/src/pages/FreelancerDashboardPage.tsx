@@ -175,22 +175,21 @@ export default function FreelancerDashboardPage() {
               Previous & Active Projects
             </h2>
             <div className="mt-4 space-y-3">
-              {[
-                { title: "FinTech Login & Onboarding UI", client: "TechNova", amount: "₹500", status: "In Escrow" },
-                { title: "SaaS Design System in Figma", client: "CloudScale", amount: "₹45,000", status: "Completed" },
-                { title: "Mobile App Prototype", client: "FreshCart", amount: "₹22,000", status: "Pending" },
-              ].map((p) => (
-                <div
-                  key={p.title}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/70 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/50"
-                >
+              {escrowStatus === "Pending" ? (
+                <p className="rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-400 dark:border-slate-700">
+                  No active or previous projects yet. Apply to a job or wait for a client hire.
+                </p>
+              ) : (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/70 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/50">
                   <div>
-                    <p className="text-sm font-semibold text-slate-900 dark:text-white">{p.title}</p>
-                    <p className="text-xs text-slate-500">Client: {p.client} · {p.amount}</p>
+                    <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                      Responsive Login Page UI
+                    </p>
+                    <p className="text-xs text-slate-500">Client · ₹500</p>
                   </div>
-                  <StatusBadge status={p.status} />
+                  <StatusBadge status={escrowStatus === "Released" ? "Completed" : "In Escrow"} />
                 </div>
-              ))}
+              )}
             </div>
           </div>
 

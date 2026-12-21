@@ -173,18 +173,28 @@ export default function MessagesPage() {
             })}
           </div>
 
-          <button
-            type="button"
-            disabled={escrowStatus === "Released"}
-            onClick={advanceEscrow}
-            className="mt-6 w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
-          >
-            {escrowStatus === "Pending"
-              ? "Pay (demo) → Move to Escrow"
-              : escrowStatus === "In escrow"
-              ? "Approve & Release Payment"
-              : "Payment Released ✓"}
-          </button>
+          {role === "client" ? (
+            <button
+              type="button"
+              disabled={escrowStatus === "Released"}
+              onClick={advanceEscrow}
+              className="mt-6 w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+            >
+              {escrowStatus === "Pending"
+                ? "Pay (demo) → Move to Escrow"
+                : escrowStatus === "In escrow"
+                ? "Approve & Release Payment"
+                : "Payment Released ✓"}
+            </button>
+          ) : (
+            <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-3 text-center text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+              {escrowStatus === "Pending"
+                ? "Waiting for client to fund escrow."
+                : escrowStatus === "In escrow"
+                ? "Client funded ₹500 in escrow. Deliver work to receive payout."
+                : "₹500 released to your earnings!"}
+            </div>
+          )}
         </div>
       </div>
     </AppShell>
