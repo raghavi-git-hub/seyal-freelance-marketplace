@@ -15,6 +15,7 @@ import SafeZonePage from "./pages/SafeZonePage";
 import CategoriesPage from "./pages/CategoriesPage";
 import CareerGuidePage from "./pages/CareerGuidePage";
 import PreviewStudioPage from "./pages/PreviewStudioPage";
+import OAuthChooserPage from "./pages/OAuthChooserPage";
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<WelcomeAuthPage />} />
+          <Route path="/oauth/:provider" element={<OAuthChooserPage />} />
           <Route path="/role" element={<RoleSelectPage />} />
           <Route path="/review" element={<ProfileReviewPage />} />
           <Route path="/freelancer/setup" element={<FreelancerSetupPage />} />

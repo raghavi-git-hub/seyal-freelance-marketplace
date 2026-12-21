@@ -172,7 +172,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     localStorage.setItem("seyal_setup_done", String(setupCompleted));
-  }, [setupCompleted]);
+    if (setupCompleted && freelancerProfile.email) {
+      localStorage.setItem(
+        `seyal_user_meta_${freelancerProfile.email.toLowerCase()}`,
+        JSON.stringify({ role, setupCompleted: true })
+      );
+    }
+  }, [setupCompleted, role, freelancerProfile.email]);
 
   useEffect(() => {
     localStorage.setItem("seyal_dark", String(darkMode));

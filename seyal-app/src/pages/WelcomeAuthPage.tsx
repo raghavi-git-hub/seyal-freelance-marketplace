@@ -49,12 +49,12 @@ export default function WelcomeAuthPage() {
       setError("");
       updateFreelancerProfile({ fullName: match.fullName, email: match.email });
       updateClientRequirement({ clientName: match.fullName });
-      const savedRole = localStorage.getItem("seyal_role");
-      const setupDone = localStorage.getItem("seyal_setup_done") === "true";
-      if (setupDone && (savedRole === "client" || savedRole === "freelancer")) {
-        setRole(savedRole);
+      const metaRaw = localStorage.getItem(`seyal_user_meta_${normalizedEmail}`);
+      const meta = metaRaw ? JSON.parse(metaRaw) : null;
+      if (meta?.setupCompleted && (meta.role === "client" || meta.role === "freelancer")) {
+        setRole(meta.role);
         setSetupCompleted(true);
-        navigate(savedRole === "client" ? "/client/search" : "/freelancer/dashboard");
+        navigate(meta.role === "client" ? "/client/search" : "/freelancer/dashboard");
       } else {
         navigate("/role");
       }
@@ -270,7 +270,7 @@ export default function WelcomeAuthPage() {
                   <button
                     key={prov}
                     type="button"
-                    onClick={() => setOauthProvider(prov)}
+                    onClick={() => navigate(`/oauth/${prov.toLowerCase()}`)}
                     className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                   >
                     Sign in with {prov}
