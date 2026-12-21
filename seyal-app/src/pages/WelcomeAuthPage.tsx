@@ -20,10 +20,6 @@ export default function WelcomeAuthPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (tab === "signup" && !fullName.trim()) {
-      setError("Full name is required.");
-      return;
-    }
     if (!email.includes("@")) {
       setError("Please enter a valid email address.");
       return;
@@ -32,20 +28,53 @@ export default function WelcomeAuthPage() {
       setError("Password must be at least 6 characters.");
       return;
     }
-    if (tab === "signup") {
-      if (password !== confirmPassword) {
-        setError("Passwords do not match.");
+
+    const storedRaw = localStorage.getItem("seyal_accounts");
+    const accounts: { fullName: string; email: string; password: string }[] = storedRaw
+      ? JSON.parse(storedRaw)
+      : [];
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (tab === "login") {
+      const match = accounts.find((a) => a.email.toLowerCase() === normalizedEmail);
+      if (!match) {
+        setError("No account found for this email. Please sign up first.");
         return;
       }
-      if (!acceptTerms) {
-        setError("Please accept the Terms and Conditions.");
+      if (match.password !== password) {
+        setError("Incorrect password.");
         return;
       }
+      setError("");
+      updateFreelancerProfile({ fullName: match.fullName, email: match.email });
+      updateClientRequirement({ clientName: match.fullName });
+      navigate("/role");
+      return;
     }
+
+    // Sign Up
+    if (!fullName.trim()) {
+      setError("Full name is required.");
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+    if (!acceptTerms) {
+      setError("Please accept the Terms and Conditions.");
+      return;
+    }
+    if (accounts.some((a) => a.email.toLowerCase() === normalizedEmail)) {
+      setError("An account with this email already exists. Please login.");
+      return;
+    }
+
+    const newAcc = { fullName: fullName.trim(), email: email.trim(), password };
+    localStorage.setItem("seyal_accounts", JSON.stringify([...accounts, newAcc]));
     setError("");
-    const name = fullName.trim() || email.split("@")[0];
-    updateFreelancerProfile({ fullName: name, email: email.trim() });
-    updateClientRequirement({ clientName: name });
+    updateFreelancerProfile({ fullName: newAcc.fullName, email: newAcc.email });
+    updateClientRequirement({ clientName: newAcc.fullName });
     navigate("/role");
   };
 
@@ -221,13 +250,35 @@ export default function WelcomeAuthPage() {
                 <ArrowRight className="h-4 w-4" />
               </button>
 
-              <button
-                type="button"
-                onClick={() => navigate("/role")}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-              >
-                Continue with Google (Optional)
-              </button>
+              <div className="relative flex items-center py-1">
+                <div className="flex-grow border-t border-slate-200 dark:border-slate-700" />
+                <span className="mx-3 text-xs font-medium text-slate-400">or</span>
+                <div className="flex-grow border-t border-slate-200 dark:border-slate-700" />
+              </div>
+
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => navigate("/role")}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                >
+                  Sign in with Google
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate("/role")}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                >
+                  Sign in with GitHub
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate("/role")}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                >
+                  Sign in with LinkedIn
+                </button>
+              </div>
             </form>
 
             <div className="mt-5 flex items-center justify-center gap-2 text-[11px] text-slate-400">
