@@ -214,7 +214,10 @@ export function AppShell({
 
             <button
               type="button"
-              onClick={() => navigate("/")}
+              onClick={() => {
+                localStorage.removeItem("seyal_active_email");
+                navigate("/");
+              }}
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
               title="Sign out"
             >

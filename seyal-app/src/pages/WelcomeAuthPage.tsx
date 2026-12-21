@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, CheckCircle2, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { useApp } from "../context/AppContext";
@@ -19,6 +19,26 @@ export default function WelcomeAuthPage() {
   const [showPass, setShowPass] = useState(false);
   const [forgotMsg, setForgotMsg] = useState("");
   const [error, setError] = useState(() => searchParams.get("authError") || "");
+
+  // Auto-redirect if already signed in and setup was completed
+  useEffect(() => {
+    const activeEmail = localStorage.getItem("seyal_active_email");
+    if (!activeEmail) return;
+    const metaRaw = localStorage.getItem(`seyal_user_meta_${activeEmail}`);
+    if (!metaRaw) return;
+    try {
+      const meta = JSON.parse(metaRaw);
+      if (meta?.setupCompleted && (meta.role === "client" || meta.role === "freelancer")) {
+        setRole(meta.role);
+        setSetupCompleted(true);
+        if (meta.freelancerProfile) updateFreelancerProfile(meta.freelancerProfile);
+        if (meta.clientRequirement) updateClientRequirement(meta.clientRequirement);
+        navigate(meta.role === "client" ? "/client/search" : "/freelancer/dashboard", { replace: true });
+      }
+    } catch {
+      // ignore
+    }
+  }, [navigate, setRole, setSetupCompleted, updateFreelancerProfile, updateClientRequirement]);
 
   const handleOAuth = async (prov: "Google" | "GitHub" | "LinkedIn") => {
     const intent = tab === "login" ? "signin" : "signup";
@@ -80,8 +100,11 @@ export default function WelcomeAuthPage() {
       const metaRaw = localStorage.getItem(`seyal_user_meta_${normalizedEmail}`);
       const meta = metaRaw ? JSON.parse(metaRaw) : null;
       if (meta?.setupCompleted && (meta.role === "client" || meta.role === "freelancer")) {
+        localStorage.setItem("seyal_active_email", normalizedEmail);
         setRole(meta.role);
         setSetupCompleted(true);
+        if (meta.freelancerProfile) updateFreelancerProfile(meta.freelancerProfile);
+        if (meta.clientRequirement) updateClientRequirement(meta.clientRequirement);
         navigate(meta.role === "client" ? "/client/search" : "/freelancer/dashboard");
       } else {
         navigate("/role");
