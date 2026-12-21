@@ -31,13 +31,43 @@ const QUESTION_BANK: QuestionItem[] = [
 ];
 
 function pickRandomQuestions(chosenSkills: string[]): QuestionItem[] {
-  const lower = chosenSkills.map((s) => s.toLowerCase());
+  const skills = chosenSkills.length > 0 ? chosenSkills : ["General"];
+  const lower = skills.map((s) => s.toLowerCase());
   const matched = QUESTION_BANK.filter((item) =>
     lower.some((s) => item.skill.toLowerCase().includes(s) || s.includes(item.skill.toLowerCase()))
   );
-  const rest = QUESTION_BANK.filter((item) => !matched.includes(item));
-  const shuffle = <T,>(arr: T[]) => [...arr].sort(() => Math.random() - 0.5);
-  return [...shuffle(matched), ...shuffle(rest)].slice(0, 10);
+
+  // For any custom/typed "Other" skills (or to reach 10 questions), generate skill-specific questions
+  const dynamicForSkills: QuestionItem[] = [];
+  const templates = [
+    (sk: string): QuestionItem => ({
+      skill: sk,
+      q: `In ${sk}, what is the best practice before delivering work to a client?`,
+      opts: ["Skip testing", "Test edge cases & verify requirements", "Hardcode secrets", "Ignore feedback"],
+      ans: 1,
+    }),
+    (sk: string): QuestionItem => ({
+      skill: sk,
+      q: `When debugging an issue in ${sk}, what should you do first?`,
+      opts: ["Reproduce the issue & check logs", "Delete the project", "Guess randomly", "Blame the browser"],
+      ans: 0,
+    }),
+    (sk: string): QuestionItem => ({
+      skill: sk,
+      q: `How do you keep a ${sk} project maintainable for future updates?`,
+      opts: ["Duplicate code everywhere", "Use modular structure & clear naming", "Avoid documentation", "Ignore version control"],
+      ans: 1,
+    }),
+  ];
+
+  let tIdx = 0;
+  while (matched.length + dynamicForSkills.length < 10) {
+    const sk = skills[(matched.length + dynamicForSkills.length) % skills.length];
+    dynamicForSkills.push(templates[tIdx % templates.length](sk));
+    tIdx++;
+  }
+
+  return [...matched, ...dynamicForSkills].slice(0, 10);
 }
 
 export default function FreelancerAssessmentPage() {
