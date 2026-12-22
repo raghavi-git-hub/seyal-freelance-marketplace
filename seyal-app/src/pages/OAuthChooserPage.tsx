@@ -24,8 +24,23 @@ export default function OAuthChooserPage() {
 
   const handlePick = (name: string, email: string) => {
     const normalized = email.trim().toLowerCase();
+    localStorage.setItem("seyal_active_email", normalized);
     updateFreelancerProfile({ fullName: name, email: normalized });
     updateClientRequirement({ clientName: name });
+
+    // Ensure account is recorded in seyal_accounts
+    try {
+      const rawAcc = localStorage.getItem("seyal_accounts");
+      const accs: { fullName: string; email: string; password?: string }[] = rawAcc
+        ? JSON.parse(rawAcc)
+        : [];
+      if (!accs.some((a) => a.email.toLowerCase() === normalized)) {
+        accs.push({ fullName: name, email: normalized, password: "" });
+        localStorage.setItem("seyal_accounts", JSON.stringify(accs));
+      }
+    } catch {
+      // ignore
+    }
 
     const metaRaw = localStorage.getItem(`seyal_user_meta_${normalized}`);
     if (metaRaw) {
